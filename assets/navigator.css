@@ -52,6 +52,18 @@ header.cposs-header { height: auto; background: var(--paper); position: relative
 .cposs-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 12px 22px; align-items: start; }
 .cposs-workspace.is-preview-open { grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); }
 .cposs-viewer { min-width: 0; position: relative; }
+.cposs-packing-controls { display: flex; flex-direction: column; gap: .45rem; padding: .55rem .65rem; margin-bottom: .5rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--paper); font-size: .78rem; }
+.cposs-structure-control-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .65rem; }
+.cposs-packing-label { font-weight: 650; }
+.cposs-packing-modes { display: flex; gap: .25rem; }
+.cposs-packing-modes .btn { color: var(--brand-link); background: var(--paper); border-color: var(--brand-link); }
+.cposs-packing-modes .btn[aria-pressed="true"] { color: var(--paper); background: var(--brand-link); border-color: var(--brand-link); }
+.cposs-camera-controls { display: flex; align-items: center; gap: .3rem; }
+.cposs-camera-controls .cposs-packing-label { margin-right: .2rem; }
+.cposs-camera-controls .btn { min-width: 2rem; color: var(--brand-link); background: var(--paper); border: 1px solid var(--brand-link); }
+.cposs-camera-controls .btn:hover:not(:disabled) { color: var(--paper); background: var(--brand-link); }
+.cposs-packing-controls :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#packing-status { color: var(--muted); }
 #chemiscope-container { min-width: 0; }
 #chemiscope-container > .container-fluid { padding: 0; }
 #chemiscope-container .ratio { min-width: 0; }
@@ -66,6 +78,8 @@ header.cposs-header { height: auto; background: var(--paper); position: relative
 .footer .container > div { float: none !important; }
 @media (min-width: 768px) {
     #chemiscope-container .ratio { height: max(360px, calc(100vh - var(--header-height) - var(--footer-height) - 32px)); max-height: none; aspect-ratio: auto; }
+    #chemiscope-container .cposs-structure-column { height: max(360px, calc(100vh - var(--header-height) - var(--footer-height) - 32px)); }
+    #chemiscope-container .cposs-structure-column > .ratio { height: auto; min-height: 0; flex: 1 1 0; }
 }
 @media (max-width: 1050px) {
     .cposs-workspace.is-preview-open { grid-template-columns: minmax(0, 1fr); }
@@ -82,7 +96,8 @@ header.cposs-header { height: auto; background: var(--paper); position: relative
     .cposs-download-choices ul { left: 0; right: auto; }
     .cposs-workspace { padding: 8px 8px 20px; }
     #chemiscope-container .ratio-map { height: 380px; max-height: none; aspect-ratio: auto; }
-    #chemiscope-container .ratio-5x7 { height: 520px; max-height: none; aspect-ratio: auto; margin-top: 12px; }
+    #chemiscope-container .ratio-5x7 { height: 520px; max-height: none; aspect-ratio: auto; margin-top: 0; }
+    .cposs-structure-column > .cposs-packing-controls { margin-top: 12px; }
 }
 
 #load-save .btn-primary { --bs-btn-bg: var(--brand-link); --bs-btn-border-color: var(--brand-link); --bs-btn-hover-bg: var(--brand-link-hover); --bs-btn-hover-border-color: var(--brand-link-hover); }

@@ -336,6 +336,23 @@
         window.addEventListener('error', event => { if (event.error) displayError(event.error); });
         window.addEventListener('unhandledrejection', event => displayError(event.reason));
         app = new Chemiscope.ChemiscopeApp('chemiscope-container');
+        const structureControls = byId('structure-view-controls');
+        const controlsHome = byId('structure-controls-home');
+        const packing = window.CpossPacking.createController(view => {
+            for (const [id, mode] of [['view-unit-cell', 'cell'], ['view-crystal-packing', 'packing']]) {
+                byId(id).disabled = !view.available;
+                byId(id).setAttribute('aria-pressed', String(view.available && view.mode === mode));
+            }
+            byId('fit-structure').disabled = !view.atoms;
+            for (const axis of ['a', 'b', 'c']) byId(`camera-${axis}`).disabled = !view.available;
+            byId('packing-status').textContent = view.available
+                ? `${view.repeat.join(' × ')} ${view.mode === 'cell' ? 'cell' : 'cells'} · ${view.displayedAtoms.toLocaleString()} atoms`
+                : view.atoms ? 'Packing requires unit-cell vectors in this structure.' : 'Select a structure to view its packing.';
+        });
+        byId('view-unit-cell').addEventListener('click', () => packing.setMode('cell'));
+        byId('view-crystal-packing').addEventListener('click', () => packing.setMode('packing'));
+        byId('fit-structure').addEventListener('click', () => packing.fit());
+        for (const axis of ['a', 'b', 'c']) byId(`camera-${axis}`).addEventListener('click', () => packing.viewAlong(axis));
         window.CpossVisualization.install(app, messages => {
             const notice = byId('visualization-notice');
             if (state.initialSettingsIgnored) messages = [...messages, 'Shared URL settings were superseded by the global preset. Import settings after loading to apply them deliberately.'];
@@ -348,7 +365,15 @@
         const originalLoad = app.load.bind(app);
         app.load = async function (...args) {
             if (!state.loading) state.initialSettingsIgnored = false;
+            packing.disconnect();
+            // Park the toolbar before Chemiscope replaces its native layout,
+            // then mount it in the new structure column after loading.
+            controlsHome.appendChild(structureControls);
             const result = await originalLoad(...args);
+            const structurePanel = byId('chemiscope-structure').closest('.ratio');
+            structurePanel.parentElement.classList.add('cposs-structure-column');
+            structurePanel.before(structureControls);
+            packing.connect(app.visualizer);
             if (!state.loading) {
                 const url = new URL(location.href);
                 url.searchParams.delete('load');

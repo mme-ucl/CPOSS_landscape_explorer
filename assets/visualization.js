@@ -1,10 +1,11 @@
 /* One scientific preset, source-preserving adaptation, and compatibility for
  * Chemiscope v1.1.0-1-g63c17cc. See README for the normalization policy. */
 (function (root, factory) {
-    const api = factory(typeof module === 'object' && module.exports ? require('./spacegroups.js') : root.CpossSpaceGroups);
+    const commonjs = typeof module === 'object' && module.exports;
+    const api = factory(commonjs ? require('./spacegroups.js') : root.CpossSpaceGroups, commonjs ? require('./packing.js') : root.CpossPacking);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.CpossVisualization = api;
-})(typeof globalThis === 'object' ? globalThis : this, function (groups) {
+})(typeof globalThis === 'object' ? globalThis : this, function (groups, packing) {
     'use strict';
     const GREY = '#aaaaaa';
     const PRESET = {
@@ -161,11 +162,11 @@
         // Native symbol selection accepts categorical text, not numeric fields.
         // Use the supplied labels directly; never reuse the derived size score.
         // This bundled native version only categorizes fields with <= 50 labels.
-        const textSymbols = exp && expStats.annotated > 0 && properties[exp[0]].values.every(value => typeof value === 'string');
+        const textSymbols = exp && properties[exp[0]].values.every(value => typeof value === 'string');
         const symbolCategories = textSymbols ? new Set(properties[exp[0]].values).size : 0;
         const symbolName = textSymbols && symbolCategories <= 50 ? exp[0] : '';
         expStats.markerField = symbolName || null;
-        expStats.markerPolicy = symbolName ? 'supplied-categories' : symbolCategories > 50 ? 'too-many-categories' : numericInfo ? 'numeric-unsupported' : exp ? 'no-annotations' : 'missing';
+        expStats.markerPolicy = symbolName ? 'supplied-categories' : symbolCategories > 50 ? 'too-many-categories' : numericInfo ? 'numeric-unsupported' : exp ? 'unsupported-type' : 'missing';
         const settings = copy(PRESET);
         settings.map.x.property = x; settings.map.y.property = y;
         settings.map.color.property = sgName; settings.map.size.property = sizeName;
@@ -194,7 +195,7 @@
         if (d.spaceGroups.symbols) notes.push(`${d.spaceGroups.symbols} Hermann–Mauguin symbols were resolved with ${groups.generator}; colour is log10 of the international number, never a category index.`);
         const e = d.experimentalInfo;
         notes.push(e.policy === 'numeric' ? 'Experimental Info uses supplied numeric values with native flip-linear sizing.' : 'Experimental Info size score: annotated = 0, blank/missing = 1. Native flip-linear makes annotated structures larger; a constant score uses uniform reference sizes. Original descriptions are retained.');
-        notes.push(e.markerField ? `Marker shapes use the supplied ${e.markerField} text categories, including the original blank category.` : e.markerPolicy === 'too-many-categories' ? 'Marker shapes remain fixed: Experimental Info exceeds the native limit of 50 text categories.' : e.markerPolicy === 'numeric-unsupported' ? 'Marker shapes remain fixed: native Chemiscope symbols require text categories; numerical Experimental Info remains available for sizing.' : 'Marker shapes remain fixed because Experimental Info has no supplied nonblank text categories.');
+        notes.push(e.markerField ? `Marker shapes use the supplied ${e.markerField} text categories, including the original blank category.` : e.markerPolicy === 'too-many-categories' ? 'Marker shapes remain fixed: Experimental Info exceeds the native limit of 50 text categories.' : e.markerPolicy === 'numeric-unsupported' ? 'Marker shapes remain fixed: native Chemiscope symbols require text categories; numerical Experimental Info remains available for sizing.' : 'Marker shapes remain fixed because Experimental Info is absent or has an unsupported native type.');
         const count = d.structures, bad = new Set(), affected = [];
         for (const axis of ['x', 'y', 'z']) {
             const option = settings.map?.[axis];
@@ -269,12 +270,23 @@
         const originalLoad = app.load.bind(app);
         app.load = async function (config, source) {
             const prepared = prepare(source);
-            const result = await originalLoad(config, prepared.dataset);
+            let exporting = false;
+            const loadStructure = async (index, entry) => {
+                // Capture before awaiting: native include-all exports resolve
+                // structures asynchronously after dataset() has returned.
+                const originalCoordinates = exporting;
+                const structure = config.loadStructure ? await config.loadStructure(index, entry) : entry;
+                return originalCoordinates ? structure : packing.wrapStructure(structure);
+            };
+            const result = await originalLoad({ ...config, loadStructure }, prepared.dataset);
             const visualizer = app.visualizer;
             patchNativeMap(visualizer.map, prepared);
             const nativeDataset = visualizer.dataset.bind(visualizer);
             visualizer.dataset = (...args) => {
-                const exported = nativeDataset(...args);
+                let exported;
+                exporting = true;
+                try { exported = nativeDataset(...args); }
+                finally { exporting = false; }
                 exported.properties = copy(source.properties || {});
                 if (Object.hasOwn(source, 'settings')) exported.settings = copy(source.settings);
                 else delete exported.settings;

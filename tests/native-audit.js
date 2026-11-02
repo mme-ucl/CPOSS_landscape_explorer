@@ -190,5 +190,68 @@ async function runRegressions(){
 }
 document.getElementById('run').onclick=runCatalogue;
 document.getElementById('regressions').onclick=runRegressions;
+document.getElementById('packing').onclick=async () => {
+    document.querySelectorAll('button').forEach(button => button.disabled = true);
+    report = { kind: 'packing-native', checks: [] };
+    const check = (condition, description) => {
+        report.checks.push({ description, pass: !!condition });
+        if (!condition) throw new Error(description);
+    };
+    try {
+        await initialize();
+        const source = v.parseJSON(await (await fetch('../AspirinA.json')).text());
+        const original = v.copy(source);
+        await app.load({}, source);
+        const visualizer = app.visualizer, grid = visualizer.structure;
+        const controller = host.CpossPacking.createController(); controller.connect(visualizer);
+        const atoms = () => grid._cellsData.get(grid.active).viewer._current.model.selectedAtoms({});
+        const base = host.CpossPacking.wrapStructure(source.structures[0]);
+        const key = p => p.map(n => Math.round(n * 1e7)).join(',');
+        const expected = [];
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+            for (let i = 0; i < base.size; i++) expected.push([base.x[i], base.y[i], base.z[i]].map((n, j) => n + a * base.cell[j] + b * base.cell[3 + j] + c * base.cell[6 + j]));
+        }
+        check(atoms().length === base.size * 27, 'Native packing renders exactly 27 cells');
+        // 3Dmol stores lattice matrices as float32, so compare in Angstroms.
+        check(atoms().every(atom => expected.some(p => ['x', 'y', 'z'].every((axis, i) => Math.abs(atom[axis] - p[i]) < 1e-5))), 'Every rendered atom has the correct oblique lattice translation (within 0.00001 Å)');
+        const camera = () => grid._cellsData.get(grid.active).viewer._viewer.getView();
+        const beforeCamera = camera(), beforeAtoms = atoms().map(atom => key([atom.x, atom.y, atom.z]));
+        const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        for (const [i, axis] of ['a', 'b', 'c'].entries()) {
+            controller.viewAlong(axis);
+            const q = camera().slice(4, 8), direction = base.cell.slice(i * 3, i * 3 + 3);
+            const length = Math.hypot(...direction), vector = direction.map(n => n / length);
+            const uv = cross(q.slice(0, 3), vector), uuv = cross(q.slice(0, 3), uv);
+            const rotated = vector.map((n, j) => n + 2 * q[3] * uv[j] + 2 * uuv[j]);
+            check(Math.hypot(rotated[0], rotated[1]) < 1e-7 && rotated[2] > 0.9999999, `Camera ${axis} aligns the actual lattice vector with the viewing direction`);
+        }
+        check(same(camera().slice(0, 4), beforeCamera.slice(0, 4)) && same(atoms().map(atom => key([atom.x, atom.y, atom.z])), beforeAtoms) && controller.state().mode === 'packing', 'Camera actions preserve zoom, position, atoms and packing mode');
+        controller.setMode('cell');
+        check(atoms().length === base.size && controller.state().mode === 'cell', 'Unit-cell toggle renders one cell');
+        check(atoms().every((atom, i) => key([atom.x, atom.y, atom.z]) === key([base.x[i], base.y[i], base.z[i]])), 'Unit-cell atom order and wrapped coordinates match the source');
+        controller.setMode('packing');
+        check(atoms().length === base.size * 27, 'Returning to packing restores all replicas');
+        const custom = visualizer.saveSettings().structure; custom[0].supercell = [2, 1, 1];
+        visualizer.applySettings({ structure: custom });
+        check(controller.state().mode === 'custom' && atoms().length === base.size * 2, 'Native custom repeat settings remain synchronized');
+        controller.setMode('packing');
+        await grid.show({ environment: 1, structure: 1 });
+        check(atoms().length === source.structures[1].size * 27 && controller.state().mode === 'packing', 'Structure selection preserves packing mode');
+        check(same(visualizer.dataset().structures, original.structures), 'Normal export retains original coordinates');
+        const exported = visualizer.dataset(true); await delay(0);
+        check(same(exported.structures, original.structures), 'Include-all export retains original coordinates');
+        check(same(source, original), 'Source dataset remains unchanged');
+        const noCell = v.copy(source); noCell.structures.forEach(s => delete s.cell);
+        // Retire the iframe before the second dataset, so deferred Plotly resize
+        // callbacks do not target a detached plot after the QA context teardown.
+        await initialize();
+        await load(noCell); controller.connect(app.visualizer);
+        check(!controller.state().available, 'Nonperiodic structures disable packing');
+        check(currentErrors.length === 0, 'No native errors');
+        statusNode.textContent = `${report.checks.length} packing checks passed`; statusNode.className = 'pass';
+    } catch (error) { report.error = String(error); statusNode.textContent = String(error); statusNode.className = 'fail'; }
+    resultsNode.textContent = JSON.stringify(report, null, 2);
+    showReport(); document.querySelectorAll('button').forEach(button => button.disabled = false);
+};
 
 if(new URL(location.href).searchParams.has('autorun')||new URL(location.href).searchParams.has('fresh')) runCatalogue();

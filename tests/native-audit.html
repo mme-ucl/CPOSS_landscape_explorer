@@ -8,11 +8,13 @@ body{font:14px system-ui;margin:18px;color:#282132}button,a{margin-right:12px}if
 <h1>Native Chemiscope global-style audit</h1>
 <p>Uses the navigator's unchanged embedded bundle, the shared loading adapter, every catalogue property row and the original first geometry. All geometries are independently validated by the source preparation script.</p>
 <button id="run">Run catalogue audit</button><button id="regressions">Run native regression checks</button>
+<button id="packing">Run packing checks</button>
 <a id="download" hidden download="native-visualization-audit.json">Save report</a>
 <p id="status" role="status">Ready. Run source preparation first.</p>
 <pre id="results"></pre><pre id="report-json" aria-label="Full machine-readable audit report"></pre>
 <iframe id="viewer" title="Native Chemiscope audit viewer"></iframe>
 <script src="../assets/spacegroups.js?v=20261023-global-style"></script>
-<script src="../assets/visualization.js?v=20261023-global-style"></script>
-<script src="native-audit.js?v=20261023-global-style"></script>
+<script src="../assets/packing.js?v=20261102-camera-panel"></script>
+<script src="../assets/visualization.js?v=20261102-camera-panel"></script>
+<script src="native-audit.js?v=20261102-camera-panel"></script>
 </html>

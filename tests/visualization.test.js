@@ -50,6 +50,36 @@ test('one authoritative immutable global preset has the approved reference seman
     assert.deepEqual(v.PRESET.structure,[{supercell:[3,3,3],unitCell:true}]);
     assert.ok(Object.isFrozen(v.PRESET.map.color));
 });
+test('static and async streaming geometry wrap only for display, including original include-all exports', async () => {
+    const geometry = {size:1, names:['C'], cell:[4,0,0,0,5,0,0,0,6], x:[-1], y:[12], z:[19]};
+    for (const streaming of [false, true]) {
+        const input = dataset(); input.structures[0] = streaming ? {size:1, id:'geometry'} : geometry;
+        const before = v.copy(input), app = fakeApp(), load = app.load;
+        let loader;
+        app.load = async function(config, source) {
+            loader = config.loadStructure;
+            await load.call(this, config, source);
+            const nativeDataset = this.visualizer.dataset;
+            this.visualizer.dataset = all => {
+                const exported = nativeDataset();
+                if (all) {
+                    exported.structures = [];
+                    source.structures.forEach((entry, i) => loader(i, entry).then(original => { exported.structures[i] = v.copy(original); }));
+                }
+                return exported;
+            };
+        };
+        v.install(app);
+        await app.load(streaming ? {loadStructure: async (index, entry) => { await Promise.resolve(); return index === 0 ? geometry : entry; }} : {}, input);
+        const displayed = await loader(0, input.structures[0]);
+        [displayed.x[0], displayed.y[0], displayed.z[0]].forEach((n, i) => assert.ok(Math.abs(n - [3, 2, 1][i]) < 1e-9));
+        const exported = app.visualizer.dataset(true);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual(exported.structures[0], geometry);
+        assert.deepEqual(app.visualizer.dataset().structures, input.structures);
+        assert.deepEqual(input, before);
+    }
+});
 test('validated symbol aliases cover all 230 international groups, settings and overbars',()=>{
     assert.deepEqual([...new Set(Object.values(groups.symbols))].sort((a,b)=>a-b),Array.from({length:230},(_,i)=>i+1));
     for(const [name,number]of Object.entries(groups.symbols))assert.equal(v.spaceGroup(name).number,number,name);
@@ -117,7 +147,7 @@ test('experimental descriptions retain labels and use deterministic presence sco
     assert.equal(p.diagnostics.experimentalInfo.policy,'annotation-presence');assert.equal(p.settings.map.size.factor,55);
     assert.equal(p.settings.map.symbol,'Experimental Info');
     assert.equal(p.diagnostics.experimentalInfo.markerPolicy,'supplied-categories');
-    assert.equal(v.prepare(dataset()).settings.map.symbol,'');
+    assert.equal(v.prepare(dataset()).settings.map.symbol,'Experimental Info');
     assert.equal(v.prepare(dataset()).dataset.properties['Experimental Info (size)'].values.every(x=>x===1),true);
 });
 test('numeric experimental values preserve measurements; missing sizes stay NaN',()=>{
@@ -140,7 +170,7 @@ test('experimental marker categories apply across load paths and reset on datase
         delete next.properties['Experimental Info'];next.properties['Experimental Information'].values=['Known','','',''];
         await app.load({},next);
         assert.equal(app.visualizer.saveSettings().map.symbol,'Experimental Information');
-        await app.load({},dataset());assert.equal(app.visualizer.saveSettings().map.symbol,'');
+        await app.load({},dataset());assert.equal(app.visualizer.saveSettings().map.symbol,'Experimental Info');
     }
 });
 test('too many experimental categories use fixed markers without changing source labels',()=>{
