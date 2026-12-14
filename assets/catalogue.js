@@ -87,7 +87,7 @@
             }
         }
         for (const item of page?.metadataDownloads || []) {
-            const url = safeResource(item.url, /\.(xlsx|csv|tsv)$/i);
+            const url = safeResource(item.url, /\.csv$/i);
             if (url && !metadata.some(item => item.url === url)) metadata.push({ url, label: item.label || decodeURIComponent(new URL(url).pathname.split('/').pop()) });
         }
         return { archives, metadata };

@@ -178,7 +178,7 @@
         state.current = local ? null : catalogueTools.find(state.datasets, url);
         const label = state.current?.label || fallbackLabel || 'No dataset loaded';
         byId('cposs-dataset-name').textContent = label;
-        document.title = `CDCCS Landscape Navigator — ${label}`;
+        document.title = `CPOSS Landscape Explorer — ${label}`;
         byId('cposs-load-status').textContent = state.current ? state.current.id : (local ? 'Local dataset' : 'External dataset');
         const pages = state.current?.cases || [];
         const select = byId('case-page-select');
@@ -240,7 +240,7 @@
     }
 
     async function loadCatalogue() {
-        const response = await fetch('data/catalogue.json?v=20261026-formula', { cache: 'no-cache' });
+        const response = await fetch('data/catalogue.json?v=20261214-csv', { cache: 'no-cache' });
         if (!response.ok) throw new Error('The dataset catalogue could not be loaded. Serve this folder over HTTP (see README).');
         const catalogue = await response.json();
         if (catalogue.schemaVersion !== 1 || !Array.isArray(catalogue.datasets) || !catalogue.datasets.length) throw new Error('The dataset catalogue is empty or unsupported.');

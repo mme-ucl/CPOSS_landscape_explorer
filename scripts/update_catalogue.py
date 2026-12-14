@@ -181,7 +181,7 @@ def fetch(url):
 
 
 def search_resources(models, page_url, files):
-    """Use linked archives and actual sibling spreadsheet paths from the tree."""
+    """Use linked archives and actual sibling CSV metadata paths from the tree."""
     result, directories = [], set()
     for model in models:
         downloads = []
@@ -193,7 +193,7 @@ def search_resources(models, page_url, files):
                 directories.add(str(Path(path).parent))
         result.append({**model, "downloads": downloads})
     metadata = [{"url": SITE + quote(path), "label": Path(path).name}
-                for path in sorted(files) if str(Path(path).parent) in directories and path.lower().endswith((".xlsx", ".csv", ".tsv"))]
+                for path in sorted(files) if str(Path(path).parent) in directories and path.lower().endswith(".csv")]
     return result, metadata
 
 

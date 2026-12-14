@@ -80,7 +80,12 @@ test('Urea resources retain both models with audited contents and search metadat
     assert.match(pred.detail, /850 RES structures.*Urea_CrystPred.xlsx/);
     assert.match(opt.detail, /793 RES structures.*Urea_CrystOpt.xlsx/);
     assert.equal(pred.label, 'Download structures + metadata (.zip)');
-    assert.ok(resources.metadata.some(item => item.url.endsWith('/Urea/UreaA/UreaA.xlsx')));
+    assert.ok(resources.metadata.some(item => item.url.endsWith('/Urea/UreaA/UreaA.csv')));
+    for (const dataset of datasets) {
+        for (const page of dataset.cases) {
+            assert.ok((page.metadataDownloads || []).every(item => item.url.endsWith('.csv') && item.label.endsWith('.csv')));
+        }
+    }
 });
 
 test('resource selection is case-specific and clears for unmapped/local data', () => {

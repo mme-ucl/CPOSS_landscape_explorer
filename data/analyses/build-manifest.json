@@ -38,7 +38,7 @@
     "analysis/molecular_sketchmap/output/pdf/cposs_molecular_sketchmap.pdf": "f2c8f89e65f4379324b781892bc31e898cc7747c32b5e677d9eec8c657c660ea",
     "analysis/molecular_sketchmap/tables/dataset_embedding.csv": "9f70028c8d17831c8b45b2b5f024b7edeb16a622ee2b67921d04b0cd2d98a806",
     "analysis/molecular_sketchmap/verification.json": "7308d23c269f7950a146d97d0615778df418e22f6ac7e467a623d698eb79ce36",
-    "data/catalogue.json": "9164a066157b3abb046726f3f568ff9c6a4fd63c0e9da37e7b5fa0e4cfec7022"
+    "data/catalogue.json": "b9ecc962844557e724a210b98fe8efd13ed0d0d12b74b092ddb08095af32be00"
   },
   "figures": 5,
   "result_tables": 5,

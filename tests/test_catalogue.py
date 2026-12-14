@@ -83,11 +83,11 @@ class CatalogueTest(unittest.TestCase):
 
     def test_resources_use_linked_archives_and_actual_sibling_metadata(self):
         models = [{"id": "1", "downloads": ["AlphaA/1.AlphaA_CrystPred.zip", "AlphaB/missing.zip"], "studyId": "3"}]
-        files = {"Alpha/AlphaA/1.AlphaA_CrystPred.zip", "Alpha/AlphaA/AlphaA.xlsx", "Alpha/AlphaB/AlphaB.xlsx"}
+        files = {"Alpha/AlphaA/1.AlphaA_CrystPred.zip", "Alpha/AlphaA/AlphaA.xlsx", "Alpha/AlphaA/AlphaA.csv", "Alpha/AlphaA/WorkbookOnly.xlsx", "Alpha/AlphaA/Legacy.tsv", "Alpha/AlphaB/AlphaB.csv"}
         actual, metadata = catalogue.search_resources(models, catalogue.SITE + "Alpha/Alpha.html", files)
         self.assertEqual(actual[0]["downloads"], [catalogue.SITE + "Alpha/AlphaA/1.AlphaA_CrystPred.zip"])
         self.assertEqual(actual[0]["studyId"], "3")
-        self.assertEqual(metadata, [{"url": catalogue.SITE + "Alpha/AlphaA/AlphaA.xlsx", "label": "AlphaA.xlsx"}])
+        self.assertEqual(metadata, [{"url": catalogue.SITE + "Alpha/AlphaA/AlphaA.csv", "label": "AlphaA.csv"}])
         self.assertEqual(len(models[0]["downloads"]), 2)
 
 

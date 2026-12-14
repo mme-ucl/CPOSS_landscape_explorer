@@ -1,4 +1,4 @@
-# CDCCS Landscape Navigator
+# CPOSS Landscape Explorer
 
 A static Chemiscope viewer with dataset search, five collection filters, and contextual links/previews for the CPOSS molecule database. No build step or server application is required.
 
@@ -16,7 +16,7 @@ Search by a molecule name, alias, molecular formula, REFCODE, or dataset code. F
 
 Opening the navigator without `?load=...` starts with Urea — Search A (using its complete model-1 Density/Lattice Energy pair). Every dataset uses the same scientific preset, including datasets with missing properties. Shared `?load=...` URLs and embedded/local datasets retain their dataset selection. Initial embedded settings and `?settings=...` are superseded by the preset; deliberate settings imports after loading remain available.
 
-“Open molecule database page” opens the source page separately. “Preview beside landscape” embeds it beside the viewer on wide screens and below the viewer on smaller screens. The external link is always available if embedding fails. The preview shows the original database page, whose fixed-width content may require horizontal scrolling.
+“Open system database page” opens the source page separately. “Preview beside landscape” embeds it beside the viewer on wide screens and below the viewer on smaller screens. The external link is always available if embedding fails. The preview shows the original database page, whose fixed-width content may require horizontal scrolling.
 
 The existing Chemiscope load/save modal, plot/structure settings, exports, and local file loader remain available. A local upload clears the shared dataset URL and does not inherit a database-page association just because its filename resembles a catalogue entry.
 
@@ -103,11 +103,11 @@ Native regression checks export native PNG rasters and sample actual marker RGB 
 
 ## Structures and metadata downloads
 
-The main page provides a direct ZIP button for a single model, or a keyboard-accessible list of model/study-labelled archive choices. It uses the selected case/search's `models[].downloads[]` links. Archive and spreadsheet paths are verified against the GitHub inventory; spreadsheet links come from actual sibling files in the linked search directory. Local, embedded and unmapped datasets have an unavailable state and do not inherit another dataset's links.
+The main page provides a direct ZIP button for a single model, or a keyboard-accessible list of model/study-labelled archive choices. It uses the selected case/search's `models[].downloads[]` links. Archive and CSV metadata paths are verified against the GitHub inventory; metadata links use actual sibling CSV files in the linked search directory. Local, embedded and unmapped datasets have an unavailable state and do not inherit another dataset's links.
 
 Archives are fetched only when a user requests a download. Normal links point directly to the original HTTPS ZIP resource; the browser's ZIP content type provides cross-origin downloading, with `download` as an additional filename hint. Users can also copy or open the original link through its normal context menu.
 
-Only inspected archives are labelled “structures + metadata”. `data/archive-contents.json` records audits bound to each ZIP's Git blob SHA; catalogue refreshes discard audit labels if the archive changes. Other archives use “structures (.zip)” and do not promise metadata inclusion. Urea's verified CrystPred archive contains 850 RES files and `Urea_CrystPred.xlsx`; CrystOpt contains 793 RES files and `Urea_CrystOpt.xlsx`. The separate `UreaA.xlsx` search metadata is also linked.
+Only inspected archives are labelled “structures + metadata”. `data/archive-contents.json` records audits bound to each ZIP's Git blob SHA; catalogue refreshes discard audit labels if the archive changes. Other archives use “structures (.zip)” and do not promise metadata inclusion. Urea's verified CrystPred archive contains 850 RES files and `Urea_CrystPred.xlsx`; CrystOpt contains 793 RES files and `Urea_CrystOpt.xlsx`. The separate `UreaA.csv` search metadata is also linked.
 
 ## Refresh the catalogue
 
