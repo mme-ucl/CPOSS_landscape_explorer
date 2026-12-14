@@ -70,7 +70,7 @@
     </div>
     <div id="dataset-downloads" class="cposs-downloads" role="group" aria-label="Dataset structure and metadata downloads"><span class="cposs-download-unavailable">Structure archive unavailable for this dataset</span></div>
     <div class="cposs-page-actions">
-      <select id="case-page-select" aria-label="Related molecule database pages" hidden></select>
+      <select id="case-page-select" aria-label="Related system database pages" hidden></select>
       <a id="case-page-link" class="btn btn-sm cposs-action-button" target="_blank" rel="noopener noreferrer" hidden>Open system database page ↗</a>
       <span id="case-page-unavailable">Database page unavailable for this dataset</span>
       <button class="btn btn-sm cposs-action-button" id="toggle-preview" type="button" aria-controls="database-preview" aria-expanded="false" disabled>Preview beside landscape</button>
@@ -125,11 +125,11 @@
   </div>
   <aside class="cposs-preview" id="database-preview" aria-labelledby="preview-heading" hidden>
     <div class="cposs-preview-heading">
-      <h2 id="preview-heading">Molecule database page</h2>
+      <h2 id="preview-heading">System database page</h2>
       <button class="btn btn-sm btn-outline-secondary" id="close-preview" type="button">Close preview</button>
     </div>
     <p class="cposs-preview-note"><span id="preview-status">If embedding is unavailable, </span><a id="preview-external-link" target="_blank" rel="noopener noreferrer">open the page in a new tab ↗</a>.</p>
-    <iframe id="case-preview-frame" title="Molecule database page" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+    <iframe id="case-preview-frame" title="System database page" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
   </aside>
 </div>
 <footer class="footer">
@@ -311,6 +311,6 @@
 <script src="assets/spacegroups.js?v=20261023-global-style"></script>
 <script src="assets/packing.js?v=20261102-camera-panel"></script>
 <script src="assets/visualization.js?v=20261102-camera-panel"></script>
-<script src="assets/navigator.js?v=20261214-explorer"></script>
+<script src="assets/navigator.js?v=20261214-system-preview"></script>
 </body>
 </html>

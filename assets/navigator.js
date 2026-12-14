@@ -95,7 +95,7 @@
                 byId('preview-status').textContent = 'Loading the database page. If it stays blank or is blocked, ';
                 frame.src = state.page.url;
             }
-            frame.title = `Molecule database page: ${state.page.molecule}`;
+            frame.title = `System database page: ${state.page.molecule}`;
             byId('preview-external-link').href = state.page.url;
         } else {
             frame.removeAttribute('src');
